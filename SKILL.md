@@ -248,7 +248,7 @@ anchor is caught.
 | `references/evidence-and-citation-rules.md` | What counts as a valid anchor, citation and gap derivation. |
 | `references/validation-and-limits.md` | Every validator code, and the known limits of the method. |
 | `assets/answer.template.json` | Skeleton for `work/answer.json`. |
-| `assets/claims.example.jsonl` | One worked example claim per `kind`. |
+| `assets/claims.example.json` | One worked example claim per `kind`. At run time you write these objects to `work/claims.jsonl`, one per line. |
 | `assets/matrix.template.json` | Skeleton for `work/matrix.json`. |
 | `examples/minimal_example.md` | Smallest end-to-end call, with illustrative (non-official) output. |
 | `scripts/irw.py` | Orchestrator. |

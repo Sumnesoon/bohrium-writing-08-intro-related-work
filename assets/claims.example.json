@@ -1,0 +1,149 @@
+{
+  "_comment": "One worked example claim per `kind`, in the exact record shape that work/claims.jsonl uses at run time. The Skill stores claims as JSONL during a run, but that file is produced by the run and is not shipped as a Skill resource - this example is JSON so the package only contains resource types the platform accepts. Each anchor quote below is illustrative and belongs to a synthetic paper; replace all content with quotes copied verbatim from work/pages.jsonl.",
+  "format_note": "At run time write these objects to work/claims.jsonl, one object per line.",
+  "kinds": [
+    "background",
+    "cited_work",
+    "limitation",
+    "method",
+    "result",
+    "gap",
+    "contribution"
+  ],
+  "claims": [
+    {
+      "claim_id": "K01",
+      "kind": "background",
+      "text": "循环网络曾是序列建模的长期标准做法。",
+      "subject_ref_id": null,
+      "citations": [],
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p0001-b004",
+          "quote": "Recurrent models have long been the standard."
+        }
+      ],
+      "support": "direct",
+      "status": "verified"
+    },
+    {
+      "claim_id": "K02",
+      "kind": "cited_work",
+      "text": "该工作把长文本生成建模为检索式问答，并在长上下文基准上评测。",
+      "subject_ref_id": "R03",
+      "citations": [
+        "C0007"
+      ],
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p0002-b009",
+          "quote": "We evaluate on LongBench with F1."
+        }
+      ],
+      "support": "direct",
+      "status": "verified"
+    },
+    {
+      "claim_id": "K03",
+      "kind": "method",
+      "text": "本文在每一步于完整 KV 与动态小 KV 之间交替。",
+      "subject_ref_id": null,
+      "citations": [],
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p0003-b002",
+          "quote": "we alternate between a full KV and a dynamic small KV"
+        }
+      ],
+      "support": "direct",
+      "status": "verified"
+    },
+    {
+      "claim_id": "K04",
+      "kind": "result",
+      "text": "在相同缓存预算下，吞吐提升而质量基本保持。",
+      "subject_ref_id": null,
+      "citations": [],
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p0006-b014",
+          "quote": "latency improves by 2.1x with comparable F1."
+        }
+      ],
+      "support": "direct",
+      "status": "verified"
+    },
+    {
+      "claim_id": "K05",
+      "kind": "limitation",
+      "text": "只在检索式问答上验证，未覆盖长距离依赖任务。",
+      "subject_ref_id": "R03",
+      "citations": [
+        "C0007"
+      ],
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p0008-b003",
+          "quote": "Our evaluation is limited to retrieval-based QA."
+        }
+      ],
+      "support": "direct",
+      "status": "verified"
+    },
+    {
+      "claim_id": "K06",
+      "kind": "limitation",
+      "text": "只报告质量，未报告延迟收益。",
+      "subject_ref_id": "R09",
+      "citations": [
+        "C0014"
+      ],
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p0004-b011",
+          "quote": "This comes at the cost of a larger KV cache."
+        }
+      ],
+      "support": "inferred",
+      "status": "needs_review"
+    },
+    {
+      "claim_id": "K07",
+      "kind": "gap",
+      "text": "没有任何已引工作在同一缓存预算下同时报告质量与延迟。",
+      "subject_ref_id": null,
+      "citations": [],
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p0009-b001",
+          "quote": "no prior work reports both under a fixed memory budget"
+        }
+      ],
+      "support": "inferred",
+      "status": "verified"
+    },
+    {
+      "claim_id": "K08",
+      "kind": "contribution",
+      "text": "提出固定预算下的交替注意力机制。",
+      "subject_ref_id": null,
+      "citations": [],
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p0003-b002",
+          "quote": "we alternate between a full KV and a dynamic small KV"
+        }
+      ],
+      "support": "direct",
+      "status": "verified"
+    }
+  ]
+}

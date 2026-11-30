@@ -2,11 +2,18 @@
 
 Verifies the platform's resource contract before submission:
 
+* every file is a **supported Skill resource type** (extension allowlist);
 * at most 50 UTF-8 text files, 500 KB each, 2 MB in total;
 * no symlinks;
 * every file decodes as UTF-8 (no stray ``.pyc`` / binary blobs);
 * ``SKILL.md`` frontmatter carries only ``name`` and ``description``;
 * no credential-looking strings and no absolute personal paths.
+
+The extension allowlist exists because the platform's pre-flight rejects a whole submission
+over one unsupported resource type. ``.jsonl`` is **not** accepted as a Skill resource - that
+was a real rejection ("unsupported Skill resource: claims.example.jsonl") - even though this
+Skill writes ``.jsonl`` files at *run time*. Ship examples as ``.json`` and keep run-time
+artefacts out of the package.
 
 Run it on the Skill root, or on the ``/app/submission`` directory.
 """
@@ -22,6 +29,21 @@ from pathlib import Path
 MAX_FILES = 50
 MAX_FILE_BYTES = 500 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
+
+# Resource types the platform accepts for a Skill package. Anything not listed here - and not
+# an explicitly allowed extensionless standard file - is an error, because the pre-flight
+# rejects the entire submission rather than skipping the offending file.
+ALLOWED_SUFFIXES = {
+    ".md", ".txt", ".json", ".py", ".yaml", ".yml",
+    ".toml", ".cfg", ".ini", ".csv", ".sh",
+}
+# Files that are conventionally extensionless and harmless. Keep this list tiny: a type that
+# is not provably allowed is better renamed to .txt than guessed at.
+ALLOWED_EXTENSIONLESS = {"LICENSE", "NOTICE", "Makefile", "Dockerfile", "requirements"}
+# Types that look textual but are rejected as Skill resources (kept for a clear message).
+KNOWN_REJECTED_SUFFIXES = {".jsonl", ".ndjson", ".pyc", ".pyo", ".zip", ".tar", ".gz",
+                           ".pdf", ".png", ".jpg", ".jpeg", ".parquet", ".npy", ".npz",
+                           ".h5", ".pkl", ".so", ".dll", ".db", ".sqlite"}
 
 ALLOWED_FRONTMATTER = {"name", "description"}
 
@@ -84,12 +106,32 @@ def check(root: Path) -> dict:
             errors.append(f"{relative}: {size} bytes exceeds the 500 KB per-file limit")
         if path.suffix == ".pyc":
             errors.append(f"{relative}: compiled bytecode must not be packaged")
+
+        # Resource-type gate. The platform pre-flight rejects the whole submission over one
+        # unsupported type, so this must be an error here too, never a warning.
+        suffix = path.suffix.lower()
+        unsupported: list[str] = []
+        if suffix:
+            if suffix in KNOWN_REJECTED_SUFFIXES:
+                unsupported.append(
+                    f"{relative}: '{suffix}' is not accepted as a Skill resource "
+                    "(run-time artefacts belong in work/, not in the package)"
+                )
+            elif suffix not in ALLOWED_SUFFIXES:
+                unsupported.append(f"{relative}: unsupported Skill resource type '{suffix}'")
+        elif path.name not in ALLOWED_EXTENSIONLESS:
+            unsupported.append(
+                f"{relative}: extensionless file is not a recognised standard file "
+                f"(rename it to .txt, or use one of {sorted(ALLOWED_EXTENSIONLESS)})"
+            )
+        errors.extend(unsupported)
+
         try:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             errors.append(f"{relative}: not decodable as UTF-8 (non-text resource)")
             continue
-        text_files.append({"path": relative, "bytes": size})
+        text_files.append({"path": relative, "bytes": size, "suffix": suffix or None})
         for pattern in _CREDENTIAL_PATTERNS:
             if pattern.search(text):
                 errors.append(f"{relative}: looks like it contains a credential")

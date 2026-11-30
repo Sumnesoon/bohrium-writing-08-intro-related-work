@@ -109,7 +109,8 @@ references/work-schema.md                    every working-file field
 references/evidence-and-citation-rules.md    anchor / citation / gap / contribution rules
 references/validation-and-limits.md          validator codes, fail-closed rationale, known limits
 assets/answer.template.json                  skeleton for work/answer.json
-assets/claims.example.jsonl                  one worked claim per kind
+assets/claims.example.json                   one worked claim per kind (JSON; the run-time
+                                              file is work/claims.jsonl)
 assets/matrix.template.json                  skeleton for work/matrix.json
 examples/minimal_example.md                  smallest end-to-end call
 scripts/irw.py                               orchestrator
