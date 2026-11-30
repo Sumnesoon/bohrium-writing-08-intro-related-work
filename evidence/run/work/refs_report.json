@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "count": 37,
+  "complete": 18,
+  "partial": 19,
+  "missing": 0,
+  "source_section_id": "S12",
+  "warnings": [
+    "duplicate key 'xiao2024' for R26 and R28",
+    "duplicate key 'yang2024' for R30 and R31",
+    "duplicate key 'zhang2024' for R34 and R35"
+  ],
+  "citations": {
+    "status": "ok",
+    "count": 56,
+    "resolved": 33,
+    "unresolved": 10,
+    "ambiguous": 13,
+    "by_style": {
+      "numeric": 0,
+      "author-year": 56,
+      "latex": 0
+    }
+  }
+}

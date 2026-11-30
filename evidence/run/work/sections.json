@@ -1,0 +1,333 @@
+{
+  "method": "host_parser with conservative exact-quote heading heuristics",
+  "source_pdf": "input\\recycled-attention-2411.05787.pdf",
+  "sections": [
+    {
+      "section_id": "S1",
+      "title": "Abstract",
+      "level": 1,
+      "role": "abstract",
+      "pdf_page_start": 1,
+      "pdf_page_end": 1,
+      "heading_block_id": "p0001-b003",
+      "segmentation_evidence": {
+        "block_id": "p0001-b003",
+        "page": 1,
+        "quote": "Abstract",
+        "source": "unnumbered_named_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S2",
+      "title": "1 Introduction",
+      "level": 1,
+      "role": "introduction",
+      "pdf_page_start": 1,
+      "pdf_page_end": 2,
+      "heading_block_id": "p0001-b005",
+      "segmentation_evidence": {
+        "block_id": "p0001-b005",
+        "page": 1,
+        "quote": "1 Introduction",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S3",
+      "title": "2 RefreshKV for Long-Form Generation with Long-Context LLMs",
+      "level": 1,
+      "role": "other",
+      "pdf_page_start": 2,
+      "pdf_page_end": 2,
+      "heading_block_id": "p0002-b009",
+      "segmentation_evidence": {
+        "block_id": "p0002-b009",
+        "page": 2,
+        "quote": "2 RefreshKV for Long-Form Generation with Long-Context LLMs",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S3.1",
+      "title": "2.1 Background and Setting",
+      "level": 2,
+      "role": "related_work",
+      "pdf_page_start": 2,
+      "pdf_page_end": 3,
+      "heading_block_id": "p0002-b010",
+      "segmentation_evidence": {
+        "block_id": "p0002-b010",
+        "page": 2,
+        "quote": "2.1 Background and Setting",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": "S3"
+    },
+    {
+      "section_id": "S3.2",
+      "title": "2.2 Methodology and Implementation",
+      "level": 2,
+      "role": "method",
+      "pdf_page_start": 3,
+      "pdf_page_end": 4,
+      "heading_block_id": "p0003-b003",
+      "segmentation_evidence": {
+        "block_id": "p0003-b003",
+        "page": 3,
+        "quote": "2.2 Methodology and Implementation",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": "S3"
+    },
+    {
+      "section_id": "S4",
+      "title": "3 Experiment Setup",
+      "level": 1,
+      "role": "experiments",
+      "pdf_page_start": 4,
+      "pdf_page_end": 5,
+      "heading_block_id": "p0004-b005",
+      "segmentation_evidence": {
+        "block_id": "p0004-b005",
+        "page": 4,
+        "quote": "3 Experiment Setup",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S5",
+      "title": "4 Results",
+      "level": 1,
+      "role": "experiments",
+      "pdf_page_start": 5,
+      "pdf_page_end": 5,
+      "heading_block_id": "p0005-b008",
+      "segmentation_evidence": {
+        "block_id": "p0005-b008",
+        "page": 5,
+        "quote": "4 Results",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S5.1",
+      "title": "4.1 Language Modeling",
+      "level": 2,
+      "role": "method",
+      "pdf_page_start": 5,
+      "pdf_page_end": 6,
+      "heading_block_id": "p0005-b009",
+      "segmentation_evidence": {
+        "block_id": "p0005-b009",
+        "page": 5,
+        "quote": "4.1 Language Modeling",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": "S5"
+    },
+    {
+      "section_id": "S5.2",
+      "title": "4.2 Downstream Tasks",
+      "level": 2,
+      "role": "other",
+      "pdf_page_start": 6,
+      "pdf_page_end": 6,
+      "heading_block_id": "p0006-b003",
+      "segmentation_evidence": {
+        "block_id": "p0006-b003",
+        "page": 6,
+        "quote": "4.2 Downstream Tasks",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": "S5"
+    },
+    {
+      "section_id": "S6",
+      "title": "5 Ablation Studies",
+      "level": 1,
+      "role": "experiments",
+      "pdf_page_start": 6,
+      "pdf_page_end": 6,
+      "heading_block_id": "p0006-b008",
+      "segmentation_evidence": {
+        "block_id": "p0006-b008",
+        "page": 6,
+        "quote": "5 Ablation Studies",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S6.1",
+      "title": "5.1 Adaptive stride vs",
+      "level": 2,
+      "role": "other",
+      "pdf_page_start": 6,
+      "pdf_page_end": 7,
+      "heading_block_id": "p0006-b009",
+      "segmentation_evidence": {
+        "block_id": "p0006-b009",
+        "page": 6,
+        "quote": "5.1 Adaptive stride vs.",
+        "source": "inline_numbered_heading",
+        "combined_heading_and_body": true,
+        "needs_semantic_review": true
+      },
+      "parent_id": "S6"
+    },
+    {
+      "section_id": "S6.2",
+      "title": "5.2 Impact of full attention steps",
+      "level": 2,
+      "role": "other",
+      "pdf_page_start": 7,
+      "pdf_page_end": 7,
+      "heading_block_id": "p0007-b005",
+      "segmentation_evidence": {
+        "block_id": "p0007-b005",
+        "page": 7,
+        "quote": "5.2 Impact of full attention steps",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": "S6"
+    },
+    {
+      "section_id": "S7",
+      "title": "6 Continued Pre-training with RefreshKV",
+      "level": 1,
+      "role": "other",
+      "pdf_page_start": 7,
+      "pdf_page_end": 8,
+      "heading_block_id": "p0007-b009",
+      "segmentation_evidence": {
+        "block_id": "p0007-b009",
+        "page": 7,
+        "quote": "6 Continued Pre-training with RefreshKV",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S8",
+      "title": "7 Related Work",
+      "level": 1,
+      "role": "related_work",
+      "pdf_page_start": 8,
+      "pdf_page_end": 8,
+      "heading_block_id": "p0008-b005",
+      "segmentation_evidence": {
+        "block_id": "p0008-b005",
+        "page": 8,
+        "quote": "7 Related Work",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S9",
+      "title": "8 Conclusion",
+      "level": 1,
+      "role": "conclusion",
+      "pdf_page_start": 8,
+      "pdf_page_end": 9,
+      "heading_block_id": "p0008-b009",
+      "segmentation_evidence": {
+        "block_id": "p0008-b009",
+        "page": 8,
+        "quote": "8 Conclusion",
+        "source": "numbered_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S10",
+      "title": "Limitations",
+      "level": 1,
+      "role": "other",
+      "pdf_page_start": 9,
+      "pdf_page_end": 9,
+      "heading_block_id": "p0009-b001",
+      "segmentation_evidence": {
+        "block_id": "p0009-b001",
+        "page": 9,
+        "quote": "Limitations",
+        "source": "unnumbered_named_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S11",
+      "title": "Acknowledgments",
+      "level": 1,
+      "role": "other",
+      "pdf_page_start": 9,
+      "pdf_page_end": 9,
+      "heading_block_id": "p0009-b004",
+      "segmentation_evidence": {
+        "block_id": "p0009-b004",
+        "page": 9,
+        "quote": "Acknowledgments",
+        "source": "unnumbered_named_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    },
+    {
+      "section_id": "S12",
+      "title": "References",
+      "level": 1,
+      "role": "references",
+      "pdf_page_start": 9,
+      "pdf_page_end": 16,
+      "heading_block_id": "p0009-b006",
+      "segmentation_evidence": {
+        "block_id": "p0009-b006",
+        "page": 9,
+        "quote": "References",
+        "source": "unnumbered_named_heading",
+        "combined_heading_and_body": false,
+        "needs_semantic_review": true
+      },
+      "parent_id": null
+    }
+  ],
+  "warnings": [
+    "3 leading block(s) precede the first detected heading and carry section_id=null."
+  ]
+}

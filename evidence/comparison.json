@@ -1,0 +1,110 @@
+{
+  "protocol": {
+    "materials": "same PDF (arXiv:2411.05787, RefreshKV)",
+    "task": "same Chinese four-part introduction + related work request",
+    "conditions": [
+      "skill (intro-related-work)",
+      "base agent without the Skill"
+    ],
+    "repetitions_per_condition": 1,
+    "note": "Single paper, single repetition. Descriptive counts only: no effect size, no significance, no quality score. This is NOT the platform's whiteboard."
+  },
+  "skill": {
+    "condition": "skill",
+    "citation_markers_in_draft": 42,
+    "claims": 23,
+    "anchors": 23,
+    "anchors_verified": 23,
+    "anchor_verification_rate": 1.0,
+    "references_parsed": 37,
+    "references_metadata_complete": 18,
+    "in_text_citations": 56,
+    "citations_resolved": 33,
+    "citation_resolution_rate": 0.589,
+    "related_work_groups": 2,
+    "related_work_dimensions": 4,
+    "distinct_works_grouped": 6,
+    "members_with_all_dimensions": 6,
+    "members_with_limitation": 6,
+    "gap_derived_from_distinct_refs": 4,
+    "gap_strength": "derived",
+    "gap_has_covered_by": true,
+    "contributions": 3,
+    "contributions_with_body_evidence": 3,
+    "contributions_with_scope_note": 3
+  },
+  "baseline": {
+    "condition": "baseline_base_agent",
+    "characters": 6757,
+    "citation_markers_attached": 64,
+    "groups_declared": 5,
+    "group_labels": [
+      "**维度一：KV 缓存淘汰准则。**",
+      "**维度三：稀疏注意力的构造方式与训练假设。**",
+      "**维度二：KV 缓存的数值压缩。**",
+      "**维度五：长上下文评测基准与任务设定。**",
+      "**维度四：算子与系统层加速（正交）。**"
+    ],
+    "distinct_cited_works_named": 32,
+    "evidence_items": 16,
+    "evidence_quotes_verifiable": 13,
+    "anchor_verification_rate": 0.812,
+    "has_explicit_dimensions": true,
+    "gap_names_source_works": 18,
+    "contributions_declared": 6,
+    "uncertainty_reported": 8
+  },
+  "deltas": {
+    "anchor_verification_rate": 0.18799999999999994,
+    "citation_markers_in_draft": null,
+    "citation_markers_attached": null,
+    "distinct_works_grouped": null,
+    "distinct_cited_works_named": null,
+    "contributions_with_body_evidence": null,
+    "contributions_declared": null
+  },
+  "like_for_like": {
+    "skilled_anchors_verified": "23/23",
+    "baseline_quotes_verifiable": "13/16",
+    "skilled_citation_markers_in_draft": 42,
+    "baseline_citation_markers_in_draft": 64,
+    "skilled_groups_x_dimensions": "2 x 4",
+    "baseline_groups_declared": 5,
+    "skilled_works_grouped": 6,
+    "baseline_works_named_in_related": 32
+  },
+  "finding": {
+    "headline": "On this paper the base agent wrote MORE prose and cited MORE works than the Skill (64 vs 42 citation markers, 32 vs 6 works named, 5 vs 2 groups, 6 vs 3 contributions). The Skill's measured advantage is not volume: it is that every one of its statements is re-derivable.",
+    "where_the_baseline_is_ahead": [
+      "citation markers in the draft: 64 vs 42",
+      "distinct works named in related work: 32 vs 6",
+      "groups declared: 5 vs 2",
+      "contributions declared: 6 vs 3"
+    ],
+    "where_the_skill_is_ahead": [
+      "anchors with a page + verbatim quote verified by a shared normalizer: 23/23 vs 13/16",
+      "citation-to-bibliography resolution: 33/56 parsed occurrences, each checked against parsed reference metadata (the base agent's markers were not resolved against any bibliography)",
+      "grouping cells filled for every member: 6/6 (the base agent's 5 dimensions are not a filled matrix)",
+      "contributions carrying body evidence: 3/3 (the base agent declares contributions but points at no figure/table/section)",
+      "gap derivation from named cited limitations: 4 distinct works (the base agent names 18 citations in its gap but not as machine-checked limitation claims)"
+    ],
+    "interpretation_guard": "The base agent's own report states it verified 16/16 of its quotes with its own ad-hoc normalizer; the 13/16 figure here is this comparison's independent check against the extracted page text. The two are not measuring the same thing and the gap is small. Do not read the anchor rates as a quality difference in the prose."
+  },
+  "axes_the_baseline_does_not_express": [
+    "citation -> bibliography resolution",
+    "grouping dimensions filled for every member",
+    "contribution -> body evidence pointer"
+  ],
+  "what_this_comparison_does_not_show": [
+    "The base agent produced fluent, largely accurate prose: on this paper its four parts are readable and its grouping dimensions are sensible. Prose quality is NOT claimed to be better.",
+    "The Skill's measured advantage here is structural: every statement carries a page-anchored quote, every citation is resolved against a parsed bibliography, grouping cells are filled for every member, and each contribution points at body evidence.",
+    "Counts are single-paper and single-repetition, so they are descriptive, not an effect size."
+  ],
+  "honest_boundaries": [
+    "One paper, one repetition per condition: this cannot establish a general effect.",
+    "The base agent is a same-machine subagent, not the platform's fixed whiteboard.",
+    "Counts are structural. Prose quality is not counted and is not claimed to be better.",
+    "The Skill run is `partial` because 23 in-text citations and 19 reference entries could not be fully resolved.",
+    "No benchmark score is reported; scoring is the platform's business."
+  ]
+}

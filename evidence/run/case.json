@@ -1,0 +1,44 @@
+{
+  "case_id": "refreshkv-2411.05787-writing-demo",
+  "title": "RefreshKV: Updating Small KV Cache During Long-form Generation — 引言与相关工作写作（本地演示契约）",
+  "language": "zh",
+  "_contract_provenance": "本地自拟契约，用于自测 Skill 的端到端链路；不是平台下发契约，不得作为正式案例结果或评分证据。",
+  "materials": {
+    "paper": "recycled-attention-2411.05787.pdf",
+    "source_url": "https://arxiv.org/abs/2411.05787",
+    "license_note": "arXiv 预印本 v2。该编号 v1 标题为 Recycled Attention，v2 正文标题为 RefreshKV；一切以 PDF 正文为准。"
+  },
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "research_background": {
+        "type": "string",
+        "description": "研究背景：领域脉络 + 具体未解决问题，避免泛泛的重要性叙述"
+      },
+      "related_work": {
+        "type": "string",
+        "description": "相关工作：按比较维度分组比较，而非逐篇摘要或按时间罗列"
+      },
+      "research_gap": {
+        "type": "string",
+        "description": "研究空白：由已引工作的共同限制/未覆盖场景/冲突结论推出，并说明本文如何填补"
+      },
+      "contributions": {
+        "type": "array",
+        "items": {"type": "string"},
+        "description": "贡献条目：每条须能对应正文的方法、图表或实验结果"
+      },
+      "evidence": {
+        "type": "array",
+        "description": "支撑上述四部分的证据锚点，每项含 page/quote/claim_id"
+      }
+    },
+    "required": [
+      "research_background",
+      "related_work",
+      "research_gap",
+      "contributions",
+      "evidence"
+    ]
+  }
+}

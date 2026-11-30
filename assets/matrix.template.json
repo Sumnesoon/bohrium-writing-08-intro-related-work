@@ -1,0 +1,29 @@
+{
+  "_comment": "Skeleton for /app/work/matrix.json. Declare the comparison dimensions ONCE, then fill EVERY dimension for EVERY member of a group, so the members are actually comparable. Replace the example content with your paper's.",
+  "dimensions": [
+    {"id": "D1", "name": "问题设定", "question": "这篇工作把任务定义成什么？"},
+    {"id": "D2", "name": "方法路线", "question": "用哪一类技术解决？"},
+    {"id": "D3", "name": "数据与评价", "question": "在什么基准上、用什么指标衡量？"}
+  ],
+  "groups": [
+    {
+      "group_id": "G1",
+      "name": "GROUP NAME - shared route, so the members are comparable",
+      "dimension_id": "D2",
+      "route": "the technical route this group shares",
+      "members": [
+        {
+          "ref_id": "R03",
+          "dims": {"D1": "", "D2": "", "D3": ""},
+          "conclusion": "what this work concludes",
+          "applicability": "the conditions under which that conclusion holds",
+          "limitation": "what it does not cover or measure",
+          "claim_ids": ["K02", "K05"],
+          "citations": ["C0007"]
+        }
+      ],
+      "common_limitation": "the limitation every member of this group shares - this usually becomes the research gap",
+      "claim_ids": ["K07"]
+    }
+  ]
+}

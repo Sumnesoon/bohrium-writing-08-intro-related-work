@@ -1,0 +1,71 @@
+{
+  "task_type": "skill_authoring",
+  "deviations_from_paper": [],
+  "envelope": [
+    {
+      "name": "extract backends probed",
+      "value": 6
+    },
+    {
+      "name": "pages extracted",
+      "value": 16
+    },
+    {
+      "name": "blocks extracted",
+      "value": 195
+    },
+    {
+      "name": "references parsed",
+      "value": 37
+    },
+    {
+      "name": "in-text citations parsed",
+      "value": 56
+    },
+    {
+      "name": "validator machine checks",
+      "value": 162
+    },
+    {
+      "name": "validator errors",
+      "value": 0
+    }
+  ],
+  "failure_modes": [
+    {
+      "mode": "No PDF text backend is available in the evaluation image.",
+      "impact": "extract returns unavailable; the Skill stops with remediation instead of fabricating page text.",
+      "evidence_artifact": "results/run.log"
+    },
+    {
+      "mode": "The reference list is parsed imperfectly (multi-column or non-standard styles).",
+      "impact": "Some entries get metadata_status=partial and some in-text citations stay unresolved; both are reported in limits rather than guessed.",
+      "evidence_artifact": "results/citation_check.csv"
+    },
+    {
+      "mode": "Heuristic heading detection mis-splits an unusual section numbering scheme.",
+      "impact": "Sections carry needs_semantic_review=true; a reviewer must check section-type claims.",
+      "evidence_artifact": "work/sections.json"
+    },
+    {
+      "mode": "A quote is retyped instead of copied from the extraction.",
+      "impact": "ANCHOR_NOT_FOUND is raised and the result cannot be assembled as success.",
+      "evidence_artifact": "results/result.json"
+    },
+    {
+      "mode": "The paper is a scanned PDF with no text layer.",
+      "impact": "Pages are listed in extract_report.empty_pages and the run stays partial; no OCR is attempted.",
+      "evidence_artifact": "work/extract_report.json"
+    }
+  ],
+  "sensitivity": [
+    {
+      "name": "PDF backend",
+      "note": "host parser JSONL gave the cleanest text; pypdf is the fallback in the evaluation image."
+    },
+    {
+      "name": "reference style",
+      "note": "numeric, author-year and LaTeX \\cite are all parsed; ambiguous author-year keys are reported, not guessed."
+    }
+  ]
+}

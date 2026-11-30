@@ -1,0 +1,71 @@
+{
+  "skill": "intro-related-work",
+  "version": "1.0.0",
+  "case_id": "refreshkv-2411.05787-writing-demo",
+  "title": "RefreshKV: Updating Small KV Cache During Long-form Generation — 引言与相关工作写作（本地演示契约）",
+  "language": "zh",
+  "started_at": "2026-11-30T11:55:43Z",
+  "input_dir": "input",
+  "work": "work",
+  "output": "output",
+  "pdf": "input\\recycled-attention-2411.05787.pdf",
+  "contract_fields": [
+    "contributions",
+    "evidence",
+    "related_work",
+    "research_background",
+    "research_gap"
+  ],
+  "contract_required": [
+    "research_background",
+    "related_work",
+    "research_gap",
+    "contributions",
+    "evidence"
+  ],
+  "status": "partial",
+  "steps": [
+    {
+      "step": "extract",
+      "at": "2026-11-30T11:55:47Z",
+      "status": "ok"
+    },
+    {
+      "step": "refs",
+      "at": "2026-11-30T11:55:51Z",
+      "status": "ok"
+    },
+    {
+      "step": "verify",
+      "at": "2026-11-30T11:59:09Z",
+      "ok": false
+    },
+    {
+      "step": "verify",
+      "at": "2026-11-30T12:01:06Z",
+      "ok": false
+    },
+    {
+      "step": "verify",
+      "at": "2026-11-30T12:01:40Z",
+      "ok": false
+    },
+    {
+      "step": "verify",
+      "at": "2026-11-30T12:02:12Z",
+      "ok": false
+    },
+    {
+      "step": "verify",
+      "at": "2026-11-30T12:02:36Z",
+      "ok": true
+    },
+    {
+      "step": "assemble",
+      "at": "2026-11-30T12:02:41Z",
+      "status": "partial"
+    }
+  ],
+  "warnings": [],
+  "updated_at": "2026-11-30T12:02:41Z"
+}

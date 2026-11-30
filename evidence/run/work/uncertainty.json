@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "description": "HTML→TSV 的 52% 恢复比例取自论文正文，未逐项核对 Table 2 单元格。",
+      "origin": "model"
+    },
+    {
+      "description": "矩阵中 R01 的“数据与评价”一列只记录了它报告的延迟现象，论文未把它作为长文本生成方法评测。",
+      "origin": "model"
+    },
+    {
+      "description": "参考文献条目中存在重复的 author-year key（xiao2024 / yang2024 / zhang2024），导致部分正文引用被判为 ambiguous。",
+      "origin": "pipeline"
+    },
+    {
+      "description": "部分参考文献条目的题名解析失败（如 R10、R13、R18、R22、R25），元数据状态为 partial。",
+      "origin": "pipeline"
+    }
+  ]
+}

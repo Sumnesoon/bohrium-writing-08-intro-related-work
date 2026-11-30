@@ -1,0 +1,112 @@
+{
+  "arm_version": "1.1",
+  "paper": {
+    "title": "写作08｜引言与相关工作写作 (Skill authoring)",
+    "challenge_id": "product-arena-04-4b82ad21",
+    "arxiv_id": "2411.05787"
+  },
+  "entrypoint": "src/reproduce.py",
+  "entrypoint_args": [],
+  "environment": {
+    "dependencies": "requirements.txt",
+    "python_version": "3.13",
+    "gpu_required": false,
+    "estimated_runtime_minutes": 1
+  },
+  "execution": {
+    "log_path": "results/run.log",
+    "exit_code": 0,
+    "ran_at": "2026-11-30T11:35:36Z",
+    "wall_time_s": 2420,
+    "artifacts": [
+      {
+        "id": "result",
+        "path": "results/result.json",
+        "type": "data",
+        "format": "json"
+      },
+      {
+        "id": "draft",
+        "path": "results/draft.md",
+        "type": "data",
+        "format": "txt"
+      },
+      {
+        "id": "matrix",
+        "path": "results/related_work_matrix.md",
+        "type": "table",
+        "format": "txt"
+      },
+      {
+        "id": "citation-check",
+        "path": "results/citation_check.csv",
+        "type": "table",
+        "format": "csv"
+      },
+      {
+        "id": "run-log",
+        "path": "results/run.log",
+        "type": "log",
+        "format": "txt"
+      },
+      {
+        "id": "characterization",
+        "path": "characterization.json",
+        "type": "data",
+        "format": "json"
+      },
+      {
+        "id": "skill-package",
+        "path": "skills/intro-related-work/SKILL.md",
+        "type": "data",
+        "format": "txt"
+      }
+    ]
+  },
+  "expected_outputs": [
+    {
+      "name": "Introduction and Related Work draft",
+      "type": "data",
+      "produced_by": [
+        "draft"
+      ]
+    },
+    {
+      "name": "contract-complete structured result",
+      "type": "data",
+      "produced_by": [
+        "result"
+      ]
+    },
+    {
+      "name": "related-work grouping matrix",
+      "type": "table",
+      "produced_by": [
+        "matrix"
+      ]
+    },
+    {
+      "name": "citation resolution checklist",
+      "type": "table",
+      "produced_by": [
+        "citation-check"
+      ]
+    },
+    {
+      "name": "the Skill package under test",
+      "type": "data",
+      "produced_by": [
+        "skill-package"
+      ]
+    }
+  ],
+  "characterization": {
+    "path": "characterization.json"
+  },
+  "trace": {
+    "files": [
+      "trace/trace.jsonl"
+    ],
+    "step_count": 420
+  }
+}

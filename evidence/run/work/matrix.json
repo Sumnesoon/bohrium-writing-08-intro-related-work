@@ -1,0 +1,164 @@
+{
+  "dimensions": [
+    {
+      "id": "D1",
+      "name": "问题设定",
+      "question": "要降低的是哪一阶段的成本，目标是什么？"
+    },
+    {
+      "id": "D2",
+      "name": "方法路线",
+      "question": "用哪一类机制换取效率？"
+    },
+    {
+      "id": "D3",
+      "name": "数据与评价",
+      "question": "在什么基准上、用什么指标衡量？"
+    },
+    {
+      "id": "D4",
+      "name": "长文本生成的取舍",
+      "question": "生成变长时表现是否保持？"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": "G1",
+      "name": "KV 驱逐（eviction）",
+      "dimension_id": "D2",
+      "route": "在解码过程中永久丢弃一部分 token，把 KV 缓存压到常数规模",
+      "members": [
+        {
+          "ref_id": "R29",
+          "claim_ids": [
+            "K10",
+            "K11"
+          ],
+          "citations": [
+            "C0005"
+          ],
+          "dims": {
+            "D1": "降低生成阶段的显存与计算",
+            "D2": "保留 sink 与最近 token（局部性假设）",
+            "D3": "长文本生成基准",
+            "D4": "被移除 token 不可恢复，长文本生成退化"
+          },
+          "conclusion": "只保留 sink 与近期 token 即可维持短文本生成的稳定表现。",
+          "applicability": "适合短文本生成与 needle-in-a-haystack 类任务。",
+          "limitation": "依赖局部性假设；被移除的 token 无法找回，长文本生成性能下降。"
+        },
+        {
+          "ref_id": "R20",
+          "claim_ids": [
+            "K12",
+            "K13"
+          ],
+          "citations": [
+            "C0007"
+          ],
+          "dims": {
+            "D1": "降低生成阶段的显存与计算",
+            "D2": "query-aware 一次性驱逐",
+            "D3": "长文本生成基准",
+            "D4": "早期即永久丢弃 token，后续生成步骤可能仍需要"
+          },
+          "conclusion": "用 prompt 末尾若干 token 的注意力分数选出要保留的 token，短文本任务上接近完整缓存。",
+          "applicability": "需要一次前向即可确定保留集合的短输出场景。",
+          "limitation": "驱逐发生在生成早期且不可逆，后续步骤需要的重要 token 可能已被丢弃。"
+        },
+        {
+          "ref_id": "R01",
+          "claim_ids": [
+            "K17"
+          ],
+          "citations": [
+            "C0003"
+          ],
+          "dims": {
+            "D1": "量化长上下文的延迟代价",
+            "D2": "基于关键 token 选择压缩 KV 缓存",
+            "D3": "MPT-7B 延迟/困惑度",
+            "D4": "未针对长文本生成考察"
+          },
+          "conclusion": "上下文扩展 16 倍时延迟可增加 50 倍，说明长上下文推理的延迟问题真实且显著。",
+          "applicability": "用于说明问题的量级，而非解决长文本生成。",
+          "limitation": "报告的是延迟现象，未覆盖长输出场景下的质量保持。"
+        }
+      ],
+      "common_limitation": "都以“一次性、不可逆”的方式丢弃 token，因此无法应对生成过程中才显现的重要 token 需求。",
+      "claim_ids": [
+        "K11",
+        "K13",
+        "K31"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "name": "稀疏注意力与专用 kernel",
+      "dimension_id": "D2",
+      "route": "不改变缓存语义，而是在注意力计算或 kernel 层面做稀疏化",
+      "members": [
+        {
+          "ref_id": "R06",
+          "claim_ids": [
+            "K14"
+          ],
+          "citations": [
+            "C0048"
+          ],
+          "dims": {
+            "D1": "扩展有效上下文窗口",
+            "D2": "免训练稀疏注意力",
+            "D3": "长文档任务",
+            "D4": "目标是上下文窗口而非长文本生成的取舍"
+          },
+          "conclusion": "只对注意力分数最高的 token 子集做注意力，可在免训练条件下延长可用上下文。",
+          "applicability": "已有模型需要处理超出原生窗口的输入时。",
+          "limitation": "优化的是上下文窗口这一维度，不解决长输出生成中的 token 需求变化。"
+        },
+        {
+          "ref_id": "R17",
+          "claim_ids": [
+            "K15"
+          ],
+          "citations": [
+            "C0050"
+          ],
+          "dims": {
+            "D1": "加速 prefill 阶段",
+            "D2": "按 head 的稀疏模式",
+            "D3": "长上下文推理",
+            "D4": "面向 prefill，不针对生成阶段"
+          },
+          "conclusion": "不同 head 具有可识别的稀疏模式，可用于加速 prefill。",
+          "applicability": "prefill 占主导的长输入场景。",
+          "limitation": "聚焦 prefill，未处理解码阶段的质量-延迟取舍。"
+        },
+        {
+          "ref_id": "R23",
+          "claim_ids": [
+            "K16"
+          ],
+          "citations": [
+            "C0051"
+          ],
+          "dims": {
+            "D1": "加速 decoding",
+            "D2": "专用 kernel 近似注意力",
+            "D3": "长上下文推理",
+            "D4": "依赖 kernel 的近似，非注意力模式驱动"
+          },
+          "conclusion": "通过构造专用 kernel 近似注意力并识别关键 token，可降低 decoding 时间。",
+          "applicability": "可部署定制 kernel 的推理栈。",
+          "limitation": "关键 token 由 kernel 近似得到，而非利用前序 token 的注意力模式。"
+        }
+      ],
+      "common_limitation": "分别优化 prefill、上下文窗口或 kernel 效率，均未在同一缓存预算下同时保证长文本生成的质量与延迟。",
+      "claim_ids": [
+        "K14",
+        "K15",
+        "K16"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "language": "zh",
+  "draft_chars": 5792,
+  "todos": [],
+  "unresolved_citations": 23,
+  "outputs": [
+    "draft.md",
+    "related_work_matrix.md",
+    "related_work_matrix.csv",
+    "citation_check.csv"
+  ]
+}

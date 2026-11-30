@@ -1,0 +1,86 @@
+{
+  "contributions": [
+    {
+      "id": "C1",
+      "text": "指出既有 KV 驱逐方法在困难的长文本生成任务上会失败，并给出可复现的失败证据。",
+      "body_evidence": [
+        {
+          "kind": "table",
+          "ref": "Table 2",
+          "section_id": "S2",
+          "page": 2,
+          "quote": "achieving 0 F1 score, RefreshKV recovers 52% of the performance",
+          "claim_id": "K31"
+        },
+        {
+          "kind": "section",
+          "ref": "§1",
+          "section_id": "S2",
+          "page": 2,
+          "quote": "we examine two long-form generation tasks that are not evaluated by previously proposed eviction-based methods",
+          "claim_id": "K32"
+        }
+      ],
+      "claim_ids": [
+        "K31",
+        "K32"
+      ],
+      "scope_note": "限于论文评测的两个长文本生成任务与两个长上下文模型。"
+    },
+    {
+      "id": "C2",
+      "text": "提出 RefreshKV：全程保留完整 KV 缓存，用周期性完整注意力刷新一个动态构造的小 KV 缓存。",
+      "body_evidence": [
+        {
+          "kind": "section",
+          "ref": "§2.2",
+          "section_id": "S3.2",
+          "page": 1,
+          "quote": "Our method keeps the full KV cache throughout inference",
+          "claim_id": "K20"
+        },
+        {
+          "kind": "section",
+          "ref": "§2.1",
+          "section_id": "S3.1",
+          "page": 3,
+          "quote": "Instead of this strict strategy, we propose to periodically update the small KV cache by performing full attention over all the tokens in the context and constructing the small cache based on the attention pattern.",
+          "claim_id": "K24"
+        }
+      ],
+      "claim_ids": [
+        "K20",
+        "K21",
+        "K24"
+      ],
+      "scope_note": "内存足迹不降低（需保留完整缓存），收益体现在注意力计算与数据搬运的减少。"
+    },
+    {
+      "id": "C3",
+      "text": "在语言建模与多项下游长文本生成任务上评测该方法，并用消融说明动态步长的取舍。",
+      "body_evidence": [
+        {
+          "kind": "table",
+          "ref": "Table 1",
+          "section_id": "S5.1",
+          "page": 5,
+          "quote": "RefreshKV achieves better perplexity and comparable inference speeds",
+          "claim_id": "K30"
+        },
+        {
+          "kind": "table",
+          "ref": "Table 3",
+          "section_id": "S6.1",
+          "page": 7,
+          "quote": "In all tasks, dynamic stride shows better task performance while performing full attention step fewer times.",
+          "claim_id": "K33"
+        }
+      ],
+      "claim_ids": [
+        "K30",
+        "K33"
+      ],
+      "scope_note": "评测覆盖 Llama-3.1-8B 与 Qwen2-7B，上下文 16K/32K/128K 不等。"
+    }
+  ]
+}

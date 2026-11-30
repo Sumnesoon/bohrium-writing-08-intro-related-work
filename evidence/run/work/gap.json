@@ -1,0 +1,45 @@
+{
+  "gap_statement": "已引工作分别以局部性假设、一次性 query-aware 驱逐，或面向 prefill 的稀疏 kernel 来换取效率，但都没有处理“生成过程中后续步骤所需的重要 token 已被提前移除”这一长文本生成场景；也没有任何工作在相同缓存预算下同时报告质量与延迟。",
+  "derivation": [
+    {
+      "from_ref_id": "R29",
+      "limitation_claim_id": "K11",
+      "cited_here": true,
+      "rationale": "StreamingLLM 依赖局部性假设，被移除的 token 不可恢复，因此长文本生成必然退化。"
+    },
+    {
+      "from_ref_id": "R20",
+      "limitation_claim_id": "K13",
+      "cited_here": true,
+      "rationale": "SnapKV 在生成早期一次性驱逐，后续步骤需要的重要 token 可能已被丢弃。"
+    },
+    {
+      "from_ref_id": "R06",
+      "limitation_claim_id": "K18",
+      "cited_here": true,
+      "rationale": "Unlimiformer 一类方法优化的是上下文窗口而非长输出场景下的取舍。"
+    },
+    {
+      "from_ref_id": "R17",
+      "limitation_claim_id": "K19",
+      "cited_here": true,
+      "rationale": "MInference 聚焦 prefill 加速，未处理生成阶段的质量-延迟取舍。"
+    }
+  ],
+  "covered_by_our_work": {
+    "claim_ids": [
+      "K20",
+      "K21",
+      "K24"
+    ],
+    "how": "RefreshKV 不永久驱逐 token，而是在生成过程中周期性用全上下文注意力重建小缓存，使被丢弃的 token 可以在下一次刷新时回到小缓存中。"
+  },
+  "evidence_claim_ids": [
+    "K11",
+    "K13",
+    "K18",
+    "K19"
+  ],
+  "strength": "derived",
+  "conflicts": []
+}

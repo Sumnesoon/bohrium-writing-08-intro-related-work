@@ -1,0 +1,11 @@
+{
+  "_comment": "Skeleton for /app/work/answer.json. Field names MUST match the names in /input/case.json output_contract.properties. Delete the fields you do not want to write by hand: any required field you omit is auto-filled from the structured evidence (background / related_work / gap / contributions / references / sources) and the fill is recorded in result.change_records with action=auto_filled.",
+  "_examples_of_common_contract_fields": {
+    "research_background": "STRING - research thread + the specific unsolved problem. Rendered from work/background.json when omitted.",
+    "related_work": "STRING - grouped comparison, not a per-paper list. Rendered from work/matrix.json when omitted.",
+    "research_gap": "STRING - the gap plus its derivation from at least two cited works' limitations. Rendered from work/gap.json when omitted.",
+    "contributions": "ARRAY of STRING - each item must have body evidence in work/contributions.json.",
+    "references": "ARRAY - the formatted bibliography. Rendered from work/references.jsonl when omitted.",
+    "evidence": "ARRAY - claim/quote provenance. Rendered from work/claims.jsonl anchors when omitted."
+  }
+}

@@ -1,0 +1,876 @@
+{
+  "case_id": "refreshkv-2411.05787-writing-demo",
+  "status": "partial",
+  "research_background": "## 1. 研究背景\n\n长上下文模型已经能读入极长的输入并生成很长的输出，但部署成本很高：KV 缓存随上下文长度线性增长，注意力计算则二次增长，两者共同带来推理延迟。 (Adnan, 2024)\n\n<!-- claims: K01, K17 -->\n\n为此，一类主流做法是在解码过程中驱逐一部分历史 token，只保留更小的 KV 缓存，从而同时降低显存占用与计算量。\n\n<!-- claims: K02 -->\n\n但这类方法有一个结构性代价：被驱逐的 token 无法恢复。论文发现，短文本生成上退化轻微，而在长文本生成上表现会迅速下降。 (Xiao, 2023)\n\n<!-- claims: K11 -->",
+  "related_work": "## 2. 相关工作\n\n**比较维度**：\n- `D1` 问题设定 — 要降低的是哪一阶段的成本，目标是什么？\n- `D2` 方法路线 — 用哪一类机制换取效率？\n- `D3` 数据与评价 — 在什么基准上、用什么指标衡量？\n- `D4` 长文本生成的取舍 — 生成变长时表现是否保持？\n\n### KV 驱逐（eviction）\n\n（技术路线：在解码过程中永久丢弃一部分 token，把 KV 缓存压到常数规模）\n\n- (Xiao, 2023) 只保留 sink 与近期 token 即可维持短文本生成的稳定表现。\n  - 问题设定: 降低生成阶段的显存与计算；方法路线: 保留 sink 与最近 token（局部性假设）；数据与评价: 长文本生成基准；长文本生成的取舍: 被移除 token 不可恢复，长文本生成退化\n  - 适用条件: 适合短文本生成与 needle-in-a-haystack 类任务。\n  - 局限: 依赖局部性假设；被移除的 token 无法找回，长文本生成性能下降。\n  <!-- claims: K10, K11 -->\n- (Li, 2024) 用 prompt 末尾若干 token 的注意力分数选出要保留的 token，短文本任务上接近完整缓存。\n  - 问题设定: 降低生成阶段的显存与计算；方法路线: query-aware 一次性驱逐；数据与评价: 长文本生成基准；长文本生成的取舍: 早期即永久丢弃 token，后续生成步骤可能仍需要\n  - 适用条件: 需要一次前向即可确定保留集合的短输出场景。\n  - 局限: 驱逐发生在生成早期且不可逆，后续步骤需要的重要 token 可能已被丢弃。\n  <!-- claims: K12, K13 -->\n- (Adnan, 2024) 上下文扩展 16 倍时延迟可增加 50 倍，说明长上下文推理的延迟问题真实且显著。\n  - 问题设定: 量化长上下文的延迟代价；方法路线: 基于关键 token 选择压缩 KV 缓存；数据与评价: MPT-7B 延迟/困惑度；长文本生成的取舍: 未针对长文本生成考察\n  - 适用条件: 用于说明问题的量级，而非解决长文本生成。\n  - 局限: 报告的是延迟现象，未覆盖长输出场景下的质量保持。\n  <!-- claims: K17 -->\n\n**本组共同局限**：都以“一次性、不可逆”的方式丢弃 token，因此无法应对生成过程中才显现的重要 token 需求。\n\n### 稀疏注意力与专用 kernel\n\n（技术路线：不改变缓存语义，而是在注意力计算或 kernel 层面做稀疏化）\n\n- (Bertsch, 2023) 只对注意力分数最高的 token 子集做注意力，可在免训练条件下延长可用上下文。\n  - 问题设定: 扩展有效上下文窗口；方法路线: 免训练稀疏注意力；数据与评价: 长文档任务；长文本生成的取舍: 目标是上下文窗口而非长文本生成的取舍\n  - 适用条件: 已有模型需要处理超出原生窗口的输入时。\n  - 局限: 优化的是上下文窗口这一维度，不解决长输出生成中的 token 需求变化。\n  <!-- claims: K14 -->\n- (Jiang, 2024) 不同 head 具有可识别的稀疏模式，可用于加速 prefill。\n  - 问题设定: 加速 prefill 阶段；方法路线: 按 head 的稀疏模式；数据与评价: 长上下文推理；长文本生成的取舍: 面向 prefill，不针对生成阶段\n  - 适用条件: prefill 占主导的长输入场景。\n  - 局限: 聚焦 prefill，未处理解码阶段的质量-延迟取舍。\n  <!-- claims: K15 -->\n- (Ribar, 2024) 通过构造专用 kernel 近似注意力并识别关键 token，可降低 decoding 时间。\n  - 问题设定: 加速 decoding；方法路线: 专用 kernel 近似注意力；数据与评价: 长上下文推理；长文本生成的取舍: 依赖 kernel 的近似，非注意力模式驱动\n  - 适用条件: 可部署定制 kernel 的推理栈。\n  - 局限: 关键 token 由 kernel 近似得到，而非利用前序 token 的注意力模式。\n  <!-- claims: K16 -->\n\n**本组共同局限**：分别优化 prefill、上下文窗口或 kernel 效率，均未在同一缓存预算下同时保证长文本生成的质量与延迟。",
+  "research_gap": "## 3. 研究空白\n\n已引工作分别以局部性假设、一次性 query-aware 驱逐，或面向 prefill 的稀疏 kernel 来换取效率，但都没有处理“生成过程中后续步骤所需的重要 token 已被提前移除”这一长文本生成场景；也没有任何工作在相同缓存预算下同时报告质量与延迟。\n\n**推导链**：\n\n- (Xiao, 2023) — claim `K11`：StreamingLLM 依赖局部性假设，被移除的 token 不可恢复，因此长文本生成必然退化。\n- (Li, 2024) — claim `K13`：SnapKV 在生成早期一次性驱逐，后续步骤需要的重要 token 可能已被丢弃。\n- (Bertsch, 2023) — claim `K18`：Unlimiformer 一类方法优化的是上下文窗口而非长输出场景下的取舍。\n- (Jiang, 2024) — claim `K19`：MInference 聚焦 prefill 加速，未处理生成阶段的质量-延迟取舍。\n\n**本文如何填补**：RefreshKV 不永久驱逐 token，而是在生成过程中周期性用全上下文注意力重建小缓存，使被丢弃的 token 可以在下一次刷新时回到小缓存中。\n<!-- claims: K20, K21, K24 -->",
+  "contributions": [
+    "指出既有 KV 驱逐方法在困难的长文本生成任务上会失败，并给出可复现的失败证据。",
+    "提出 RefreshKV：全程保留完整 KV 缓存，用周期性完整注意力刷新一个动态构造的小 KV 缓存。",
+    "在语言建模与多项下游长文本生成任务上评测该方法，并用消融说明动态步长的取舍。"
+  ],
+  "evidence": [
+    {
+      "type": "paper_anchor",
+      "claim_id": "K01",
+      "claim_kind": "background",
+      "page": 1,
+      "block_id": "p0001-b006",
+      "quote": "As the context length increases, memory usage for storing the key-value (KV) cache increases linearly, while attention computation scales quadratically.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K02",
+      "claim_kind": "background",
+      "page": 1,
+      "block_id": "p0001-b008",
+      "quote": "propose to maintain a smaller KV cache by evicting a subset of past tokens. These approaches improve both the memory and computation efficiency",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K03",
+      "claim_kind": "background",
+      "page": 3,
+      "block_id": "p0003-b001",
+      "quote": "Our goal is to reduce the inference latency during the generation stage without severe degradation of model performance.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K10",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b007",
+      "quote": "keeping only “sink” and recent tokens in the KV cache (Xiao et al., 2023)",
+      "support": "direct",
+      "ref_id": "R29"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K10",
+      "citation_id": "C0005",
+      "in_text": "(Xiao et al., 2023)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R29",
+      "ref_metadata_status": "partial"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K11",
+      "claim_kind": "limitation",
+      "page": 1,
+      "block_id": "p0001-b008",
+      "quote": "one cannot recover eliminated tokens. We find that while such methods show minor degradation compared to full KV cache in short-form generation tasks",
+      "support": "direct",
+      "ref_id": "R29"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K11",
+      "citation_id": "C0005",
+      "in_text": "(Xiao et al., 2023)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R29",
+      "ref_metadata_status": "partial"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K12",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b007",
+      "quote": "A line of work propose query-aware eviction strategies, using the attention scores of the last few tokens in the prompt to select tokens to keep (Li et al., 2024; Chen et al., 2024).",
+      "support": "direct",
+      "ref_id": "R20"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K12",
+      "citation_id": "C0007",
+      "in_text": "(Li et al., 2024)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R20",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K13",
+      "claim_kind": "limitation",
+      "page": 3,
+      "block_id": "p0003-b002",
+      "quote": "it has the potential downside of prematurely removing tokens useful for subsequent generation steps",
+      "support": "direct",
+      "ref_id": "R20"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K13",
+      "citation_id": "C0007",
+      "in_text": "(Li et al., 2024)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R20",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K14",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "Training-free methods such as Unlimiformer (Bertsch et al., 2023) and InfLLM (Xiao et al., 2024a) performs attentions on subset of tokens which received the highest attention scores, with the goal of extending the context window of a given language model.",
+      "support": "direct",
+      "ref_id": "R06"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K14",
+      "citation_id": "C0048",
+      "in_text": "(Bertsch et al., 2023)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R06",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K15",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "MInference (Jiang et al., 2024) identify head-specific patterns to perform sparse attention, focusing on accelerating the prefilling stage.",
+      "support": "direct",
+      "ref_id": "R17"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K15",
+      "citation_id": "C0050",
+      "in_text": "(Jiang et al., 2024)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R17",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K18",
+      "claim_kind": "limitation",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "with the goal of extending the context window of a given language model",
+      "support": "inferred",
+      "ref_id": "R06"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K18",
+      "citation_id": "C0048",
+      "in_text": "(Bertsch et al., 2023)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R06",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K19",
+      "claim_kind": "limitation",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "focusing on accelerating the prefilling stage",
+      "support": "inferred",
+      "ref_id": "R17"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K19",
+      "citation_id": "C0050",
+      "in_text": "(Jiang et al., 2024)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R17",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K16",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "Similar to ours, SparQ (Ribar et al., 2024) and Quest (Tang et al., 2024) achieves decoding time speed-up by attending to subset of tokens.",
+      "support": "direct",
+      "ref_id": "R23"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K16",
+      "citation_id": "C0051",
+      "in_text": "(Ribar et al., 2024)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R23",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K17",
+      "claim_kind": "cited_work",
+      "page": 1,
+      "block_id": "p0001-b006",
+      "quote": "Adnan et al. (2024) reports 50x latency increase as context length increased 16x for the MPT-7B model",
+      "support": "direct",
+      "ref_id": "R01"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K17",
+      "citation_id": "C0003",
+      "in_text": "Adnan et al. (2024)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R01",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K20",
+      "claim_kind": "method",
+      "page": 1,
+      "block_id": "p0001-b009",
+      "quote": "Our method keeps the full KV cache throughout inference",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K21",
+      "claim_kind": "method",
+      "page": 1,
+      "block_id": "p0001-b009",
+      "quote": "we identify the topK attended tokens from the most recent step that attends over the full KV cache",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K22",
+      "claim_kind": "method",
+      "page": 1,
+      "block_id": "p0001-b010",
+      "quote": "dynamically triggers full attention step when the similarity is low",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K23",
+      "claim_kind": "method",
+      "page": 3,
+      "block_id": "p0003-b005",
+      "quote": "we prefill with full attention M and initialize full KV cache",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K24",
+      "claim_kind": "method",
+      "page": 3,
+      "block_id": "p0003-b002",
+      "quote": "Instead of this strict strategy, we propose to periodically update the small KV cache by performing full attention over all the tokens in the context and constructing the small cache based on the attention pattern.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K30",
+      "claim_kind": "result",
+      "page": 5,
+      "block_id": "p0005-b010",
+      "quote": "RefreshKV achieves better perplexity and comparable inference speeds",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K31",
+      "claim_kind": "result",
+      "page": 2,
+      "block_id": "p0002-b004",
+      "quote": "achieving 0 F1 score, RefreshKV recovers 52% of the performance",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K32",
+      "claim_kind": "result",
+      "page": 2,
+      "block_id": "p0002-b004",
+      "quote": "we examine two long-form generation tasks that are not evaluated by previously proposed eviction-based methods",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K33",
+      "claim_kind": "result",
+      "page": 7,
+      "block_id": "p0007-b001",
+      "quote": "In all tasks, dynamic stride shows better task performance while performing full attention step fewer times.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K40",
+      "claim_kind": "gap",
+      "page": 8,
+      "block_id": "p0008-b007",
+      "quote": "We show that such eviction-based methods can fail on long-form generation tasks and propose to refresh the small KV cache during generation.",
+      "support": "direct",
+      "ref_id": null
+    }
+  ],
+  "sources": [
+    {
+      "type": "paper_anchor",
+      "claim_id": "K01",
+      "claim_kind": "background",
+      "page": 1,
+      "block_id": "p0001-b006",
+      "quote": "As the context length increases, memory usage for storing the key-value (KV) cache increases linearly, while attention computation scales quadratically.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K02",
+      "claim_kind": "background",
+      "page": 1,
+      "block_id": "p0001-b008",
+      "quote": "propose to maintain a smaller KV cache by evicting a subset of past tokens. These approaches improve both the memory and computation efficiency",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K03",
+      "claim_kind": "background",
+      "page": 3,
+      "block_id": "p0003-b001",
+      "quote": "Our goal is to reduce the inference latency during the generation stage without severe degradation of model performance.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K10",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b007",
+      "quote": "keeping only “sink” and recent tokens in the KV cache (Xiao et al., 2023)",
+      "support": "direct",
+      "ref_id": "R29"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K10",
+      "citation_id": "C0005",
+      "in_text": "(Xiao et al., 2023)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R29",
+      "ref_metadata_status": "partial"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K11",
+      "claim_kind": "limitation",
+      "page": 1,
+      "block_id": "p0001-b008",
+      "quote": "one cannot recover eliminated tokens. We find that while such methods show minor degradation compared to full KV cache in short-form generation tasks",
+      "support": "direct",
+      "ref_id": "R29"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K11",
+      "citation_id": "C0005",
+      "in_text": "(Xiao et al., 2023)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R29",
+      "ref_metadata_status": "partial"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K12",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b007",
+      "quote": "A line of work propose query-aware eviction strategies, using the attention scores of the last few tokens in the prompt to select tokens to keep (Li et al., 2024; Chen et al., 2024).",
+      "support": "direct",
+      "ref_id": "R20"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K12",
+      "citation_id": "C0007",
+      "in_text": "(Li et al., 2024)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R20",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K13",
+      "claim_kind": "limitation",
+      "page": 3,
+      "block_id": "p0003-b002",
+      "quote": "it has the potential downside of prematurely removing tokens useful for subsequent generation steps",
+      "support": "direct",
+      "ref_id": "R20"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K13",
+      "citation_id": "C0007",
+      "in_text": "(Li et al., 2024)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R20",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K14",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "Training-free methods such as Unlimiformer (Bertsch et al., 2023) and InfLLM (Xiao et al., 2024a) performs attentions on subset of tokens which received the highest attention scores, with the goal of extending the context window of a given language model.",
+      "support": "direct",
+      "ref_id": "R06"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K14",
+      "citation_id": "C0048",
+      "in_text": "(Bertsch et al., 2023)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R06",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K15",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "MInference (Jiang et al., 2024) identify head-specific patterns to perform sparse attention, focusing on accelerating the prefilling stage.",
+      "support": "direct",
+      "ref_id": "R17"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K15",
+      "citation_id": "C0050",
+      "in_text": "(Jiang et al., 2024)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R17",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K18",
+      "claim_kind": "limitation",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "with the goal of extending the context window of a given language model",
+      "support": "inferred",
+      "ref_id": "R06"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K18",
+      "citation_id": "C0048",
+      "in_text": "(Bertsch et al., 2023)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R06",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K19",
+      "claim_kind": "limitation",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "focusing on accelerating the prefilling stage",
+      "support": "inferred",
+      "ref_id": "R17"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K19",
+      "citation_id": "C0050",
+      "in_text": "(Jiang et al., 2024)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R17",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K16",
+      "claim_kind": "cited_work",
+      "page": 8,
+      "block_id": "p0008-b008",
+      "quote": "Similar to ours, SparQ (Ribar et al., 2024) and Quest (Tang et al., 2024) achieves decoding time speed-up by attending to subset of tokens.",
+      "support": "direct",
+      "ref_id": "R23"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K16",
+      "citation_id": "C0051",
+      "in_text": "(Ribar et al., 2024)",
+      "page": 8,
+      "resolution": "resolved",
+      "ref_id": "R23",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K17",
+      "claim_kind": "cited_work",
+      "page": 1,
+      "block_id": "p0001-b006",
+      "quote": "Adnan et al. (2024) reports 50x latency increase as context length increased 16x for the MPT-7B model",
+      "support": "direct",
+      "ref_id": "R01"
+    },
+    {
+      "type": "citation",
+      "claim_id": "K17",
+      "citation_id": "C0003",
+      "in_text": "Adnan et al. (2024)",
+      "page": 1,
+      "resolution": "resolved",
+      "ref_id": "R01",
+      "ref_metadata_status": "complete"
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K20",
+      "claim_kind": "method",
+      "page": 1,
+      "block_id": "p0001-b009",
+      "quote": "Our method keeps the full KV cache throughout inference",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K21",
+      "claim_kind": "method",
+      "page": 1,
+      "block_id": "p0001-b009",
+      "quote": "we identify the topK attended tokens from the most recent step that attends over the full KV cache",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K22",
+      "claim_kind": "method",
+      "page": 1,
+      "block_id": "p0001-b010",
+      "quote": "dynamically triggers full attention step when the similarity is low",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K23",
+      "claim_kind": "method",
+      "page": 3,
+      "block_id": "p0003-b005",
+      "quote": "we prefill with full attention M and initialize full KV cache",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K24",
+      "claim_kind": "method",
+      "page": 3,
+      "block_id": "p0003-b002",
+      "quote": "Instead of this strict strategy, we propose to periodically update the small KV cache by performing full attention over all the tokens in the context and constructing the small cache based on the attention pattern.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K30",
+      "claim_kind": "result",
+      "page": 5,
+      "block_id": "p0005-b010",
+      "quote": "RefreshKV achieves better perplexity and comparable inference speeds",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K31",
+      "claim_kind": "result",
+      "page": 2,
+      "block_id": "p0002-b004",
+      "quote": "achieving 0 F1 score, RefreshKV recovers 52% of the performance",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K32",
+      "claim_kind": "result",
+      "page": 2,
+      "block_id": "p0002-b004",
+      "quote": "we examine two long-form generation tasks that are not evaluated by previously proposed eviction-based methods",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K33",
+      "claim_kind": "result",
+      "page": 7,
+      "block_id": "p0007-b001",
+      "quote": "In all tasks, dynamic stride shows better task performance while performing full attention step fewer times.",
+      "support": "direct",
+      "ref_id": null
+    },
+    {
+      "type": "paper_anchor",
+      "claim_id": "K40",
+      "claim_kind": "gap",
+      "page": 8,
+      "block_id": "p0008-b007",
+      "quote": "We show that such eviction-based methods can fail on long-form generation tasks and propose to refresh the small KV cache during generation.",
+      "support": "direct",
+      "ref_id": null
+    }
+  ],
+  "uncertainty": {
+    "items": [
+      {
+        "description": "HTML→TSV 的 52% 恢复比例取自论文正文，未逐项核对 Table 2 单元格。",
+        "origin": "model"
+      },
+      {
+        "description": "矩阵中 R01 的“数据与评价”一列只记录了它报告的延迟现象，论文未把它作为长文本生成方法评测。",
+        "origin": "model"
+      },
+      {
+        "description": "参考文献条目中存在重复的 author-year key（xiao2024 / yang2024 / zhang2024），导致部分正文引用被判为 ambiguous。",
+        "origin": "pipeline"
+      },
+      {
+        "description": "部分参考文献条目的题名解析失败（如 R10、R13、R18、R22、R25），元数据状态为 partial。",
+        "origin": "pipeline"
+      }
+    ]
+  },
+  "change_records": [
+    {
+      "field": "research_background",
+      "action": "auto_filled",
+      "from": "work/*:background",
+      "note": "值由结构化证据自动渲染，非模型逐字撰写，可被复核。"
+    },
+    {
+      "field": "related_work",
+      "action": "auto_filled",
+      "from": "work/*:related_work",
+      "note": "值由结构化证据自动渲染，非模型逐字撰写，可被复核。"
+    },
+    {
+      "field": "research_gap",
+      "action": "auto_filled",
+      "from": "work/*:gap",
+      "note": "值由结构化证据自动渲染，非模型逐字撰写，可被复核。"
+    },
+    {
+      "field": "contributions",
+      "action": "auto_filled",
+      "from": "work/*:contributions",
+      "note": "值由结构化证据自动渲染，非模型逐字撰写，可被复核。"
+    },
+    {
+      "field": "evidence",
+      "action": "auto_filled",
+      "from": "work/*:sources",
+      "note": "值由结构化证据自动渲染，非模型逐字撰写，可被复核。"
+    },
+    {
+      "at": "2026-11-30T11:55:43Z",
+      "kind": "init",
+      "detail": "initialised run state",
+      "pdf": "input\\recycled-attention-2411.05787.pdf",
+      "warnings": []
+    },
+    {
+      "at": "2026-11-30T11:55:47Z",
+      "kind": "extract",
+      "detail": "backend=host_parser status=ok",
+      "pages": 16,
+      "blocks": 195
+    },
+    {
+      "at": "2026-11-30T11:55:51Z",
+      "kind": "refs",
+      "detail": "references=37 citations=56",
+      "unresolved": 10
+    },
+    {
+      "at": "2026-11-30T11:59:07Z",
+      "kind": "draft",
+      "detail": "rendered draft.md (5792 chars)"
+    },
+    {
+      "at": "2026-11-30T12:01:05Z",
+      "kind": "draft",
+      "detail": "rendered draft.md (5792 chars)"
+    }
+  ],
+  "verification": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      {
+        "code": "CITATION_UNRESOLVED",
+        "message": "23 citation(s) are not resolved: C0001, C0002, C0004, C0006, C0008, C0009, C0011, C0014, C0017, C0019, C0022, C0023, C0024, C0026, C0028, C0031, C0033, C0034, C0039, C0043",
+        "where": "citations.jsonl"
+      },
+      {
+        "code": "REF_METADATA_INCOMPLETE",
+        "message": "19 reference(s) with metadata_status != 'complete': R02, R09, R10, R13, R18, R21, R22, R25, R26, R27, R28, R29, R30, R31, R32, R33, R34, R35, R37",
+        "where": "references.jsonl"
+      },
+      {
+        "code": "CLAIM_NEEDS_REVIEW",
+        "message": "2 claim(s) with status 'needs_review': K18, K19",
+        "where": "claims.jsonl"
+      },
+      {
+        "code": "UNCERTAINTY_PRESENT",
+        "message": "uncertainty.json records 1 unresolved item(s): #0",
+        "where": "uncertainty.json"
+      }
+    ],
+    "needs_semantic_review": [
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0006"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0009"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0011"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0014"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0017"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0023"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0028"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0031"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0039"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0043"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0045"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0049"
+      },
+      {
+        "code": "SEMANTIC_CITATION_AMBIGUOUS",
+        "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+        "where": "citations.jsonl#C0055"
+      },
+      {
+        "code": "SEMANTIC_UNCERTAINTY",
+        "message": "uncertainty entry '#0' needs human/semantic resolution",
+        "where": "uncertainty.json"
+      }
+    ],
+    "machine_checks": {
+      "total": 162,
+      "passed": 162
+    },
+    "validator": "intro-related-work 1.0.0"
+  },
+  "limits": [
+    "23 条正文引用未能解析到参考文献条目。",
+    "19 条参考文献元数据不完整：['R02', 'R09', 'R10', 'R13', 'R18', 'R21', 'R22', 'R25', 'R26', 'R27']"
+  ],
+  "run": {
+    "elapsed_seconds": 418.1,
+    "wall_limit_seconds": 900,
+    "model_requests": {
+      "limit": 64,
+      "self_reported": null,
+      "measured": false,
+      "note": "脚本自身不产生模型请求；该值仅当 Agent 显式记录时存在，否则为 null。"
+    },
+    "backend": "host_parser"
+  }
+}

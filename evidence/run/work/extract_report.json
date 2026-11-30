@@ -1,0 +1,20 @@
+{
+  "status": "ok",
+  "backend": "host_parser",
+  "page_count": 16,
+  "block_count": 195,
+  "section_count": 18,
+  "empty_pages": [],
+  "warnings": [
+    "3 leading block(s) precede the first detected heading and carry section_id=null."
+  ],
+  "pdf": "input\\recycled-attention-2411.05787.pdf",
+  "attempts": [
+    {
+      "backend": "host_parser",
+      "ok": true,
+      "detail": "input\\recycled-attention-2411.05787.jsonl"
+    }
+  ],
+  "remediation": null
+}

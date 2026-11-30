@@ -1,0 +1,103 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    {
+      "code": "CITATION_UNRESOLVED",
+      "message": "23 citation(s) are not resolved: C0001, C0002, C0004, C0006, C0008, C0009, C0011, C0014, C0017, C0019, C0022, C0023, C0024, C0026, C0028, C0031, C0033, C0034, C0039, C0043",
+      "where": "citations.jsonl"
+    },
+    {
+      "code": "REF_METADATA_INCOMPLETE",
+      "message": "19 reference(s) with metadata_status != 'complete': R02, R09, R10, R13, R18, R21, R22, R25, R26, R27, R28, R29, R30, R31, R32, R33, R34, R35, R37",
+      "where": "references.jsonl"
+    },
+    {
+      "code": "CLAIM_NEEDS_REVIEW",
+      "message": "2 claim(s) with status 'needs_review': K18, K19",
+      "where": "claims.jsonl"
+    },
+    {
+      "code": "UNCERTAINTY_PRESENT",
+      "message": "uncertainty.json records 1 unresolved item(s): #0",
+      "where": "uncertainty.json"
+    }
+  ],
+  "needs_semantic_review": [
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0006"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0009"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0011"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0014"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0017"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0023"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0028"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0031"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0039"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0043"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0045"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0049"
+    },
+    {
+      "code": "SEMANTIC_CITATION_AMBIGUOUS",
+      "message": "citation resolution is 'ambiguous'; the intended reference needs a human decision",
+      "where": "citations.jsonl#C0055"
+    },
+    {
+      "code": "SEMANTIC_UNCERTAINTY",
+      "message": "uncertainty entry '#0' needs human/semantic resolution",
+      "where": "uncertainty.json"
+    }
+  ],
+  "machine_checks": {
+    "total": 162,
+    "passed": 162
+  },
+  "generated_at": "2026-11-30T12:02:41.130328Z"
+}
